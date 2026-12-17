@@ -1,0 +1,93 @@
+============================================================
+ANOTACAO DE LAB - SEGURANCA OFENSIVA
+============================================================
+
+Data:
+Plataforma:            (ex.: PortSwigger Web Security Academy)
+Topico:                (ex.: SQL Injection)
+Nome do lab:
+Nivel:                 (Apprentice / Practitioner / Expert)
+Status:                (resolvido / travado / refazer)
+Tempo gasto:
+Precisei de dica?      (nao / sim - qual foi a dica)
+
+------------------------------------------------------------
+1. OBJETIVO DO LAB
+------------------------------------------------------------
+(O que o lab pedia pra fazer, com minhas palavras)
+
+
+------------------------------------------------------------
+2. ONDE ESTAVA A VULNERABILIDADE
+------------------------------------------------------------
+(Qual parametro/campo era vulneravel e por que.
+ Ex.: parametro "category" da URL, porque o servidor
+ colava o input direto na query SQL sem tratar.)
+
+
+------------------------------------------------------------
+3. COMO O SISTEMA FUNCIONAVA (antes do ataque)
+------------------------------------------------------------
+(A query/codigo provavel do servidor, ou o fluxo normal)
+Ex.:
+SELECT * FROM products WHERE category = '[input]' AND released = 1
+
+
+------------------------------------------------------------
+4. O QUE EU TENTEI (inclusive o que NAO funcionou)
+------------------------------------------------------------
+1.
+2.
+3.
+(Anotar os erros tambem - e neles que o aprendizado fixa.
+ Ex.: tentei ' OR 1=1-- sem espaco no final e nao funcionou,
+ porque o -- precisa de espaco depois pra virar comentario.)
+
+
+------------------------------------------------------------
+5. PAYLOAD / SOLUCAO FINAL
+------------------------------------------------------------
+Payload usado:
+
+O que cada parte faz:
+- 
+- 
+- 
+
+Como ficou a query/comando depois da injecao:
+
+
+------------------------------------------------------------
+6. CAUSA RAIZ (por que isso era vulneravel?)
+------------------------------------------------------------
+(Ex.: o servidor misturava dado do usuario com comando SQL,
+ sem query parametrizada. O banco nao distinguia onde o
+ dado terminava e o comando comecava.)
+
+
+------------------------------------------------------------
+7. COMO O DESENVOLVEDOR CORRIGIRIA
+------------------------------------------------------------
+(Ex.: usar query parametrizada / prepared statement,
+ separando dado de comando. Filtrar palavra-chave nao basta.)
+
+
+------------------------------------------------------------
+8. O QUE EU APRENDI NESSE LAB
+------------------------------------------------------------
+(3 a 5 linhas, com minhas palavras, sem copiar de ninguem)
+
+
+------------------------------------------------------------
+9. ONDE ISSO APARECE NO MUNDO REAL
+------------------------------------------------------------
+(Ex.: filtro de busca, tela de login, parametro de ID na URL,
+ qualquer lugar onde input do usuario vira parte de uma query)
+
+
+------------------------------------------------------------
+10. REVISAO (refazer sem olhar em 2-3 dias)
+------------------------------------------------------------
+Data da revisao:
+Consegui refazer sem olhar?  (sim / nao - onde travei)
+============================================================

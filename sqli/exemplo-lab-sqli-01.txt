@@ -1,0 +1,98 @@
+============================================================
+ANOTACAO DE LAB - SEGURANCA OFENSIVA (EXEMPLO PREENCHIDO)
+============================================================
+
+Data: 17/12/2026
+Plataforma: PortSwigger Web Security Academy
+Topico: SQL Injection
+Nome do lab: SQL injection vulnerability in WHERE clause
+             allowing retrieval of hidden data
+Nivel: Apprentice
+Status: resolvido
+Tempo gasto: ~30 min
+Precisei de dica? sim - dica sobre fechar a aspa e comentar
+                  o resto da query; depois sobre o espaco
+                  depois do --
+
+------------------------------------------------------------
+1. OBJETIVO DO LAB
+------------------------------------------------------------
+A loja so mostrava produtos lancados. Eu precisava fazer
+ela mostrar produtos ainda nao lancados, explorando o
+filtro de categoria.
+
+------------------------------------------------------------
+2. ONDE ESTAVA A VULNERABILIDADE
+------------------------------------------------------------
+No parametro "category" da URL (/filter?category=Gifts).
+O servidor colava o valor direto dentro da query SQL,
+sem nenhum tratamento.
+
+------------------------------------------------------------
+3. COMO O SISTEMA FUNCIONAVA (antes do ataque)
+------------------------------------------------------------
+SELECT * FROM products
+WHERE category = '[input]' AND released = 1
+
+------------------------------------------------------------
+4. O QUE EU TENTEI (inclusive o que NAO funcionou)
+------------------------------------------------------------
+1. ' OR 1=1--   (sem espaco no final)
+   Nao funcionou: sem espaco depois, o -- nao vira
+   comentario, entao o AND released = 1 continuou valendo.
+   Como AND liga mais forte que OR, a condicao virou
+   category='' OR (1=1 AND released=1) = so lancados.
+
+------------------------------------------------------------
+5. PAYLOAD / SOLUCAO FINAL
+------------------------------------------------------------
+Payload usado: ' OR 1=1-- 
+(na URL, espaco vira + : category='+OR+1=1--+)
+
+O que cada parte faz:
+- '        fecha a string que o dev abriu; a partir dai
+           meu input vira codigo SQL, nao texto
+- OR 1=1   condicao sempre verdadeira; com OR, basta ela
+           pra qualquer produto passar no WHERE
+- --       comenta o resto da query: some o filtro
+           released = 1 e a aspa final do dev
+- (espaco) necessario pro banco reconhecer o comentario
+
+Query depois da injecao:
+SELECT * FROM products WHERE category = '' OR 1=1
+
+------------------------------------------------------------
+6. CAUSA RAIZ (por que isso era vulneravel?)
+------------------------------------------------------------
+O servidor misturava dado do usuario com comando SQL.
+O banco nao sabe distinguir onde o dado termina e o
+comando comeca, entao executa o que eu injetei.
+
+------------------------------------------------------------
+7. COMO O DESENVOLVEDOR CORRIGIRIA
+------------------------------------------------------------
+Query parametrizada (prepared statement): o input vai
+separado do comando e e tratado sempre como texto.
+Filtrar palavras como OR/SELECT nao resolve, sempre
+existe bypass.
+
+------------------------------------------------------------
+8. O QUE EU APRENDI NESSE LAB
+------------------------------------------------------------
+SQLi nao e decorar payload, e montar com pecas: fechar
+a string, adicionar condicao, comentar o resto.
+Detalhe pequeno (um espaco) muda tudo. E precedencia
+de AND/OR importa no resultado.
+
+------------------------------------------------------------
+9. ONDE ISSO APARECE NO MUNDO REAL
+------------------------------------------------------------
+Filtro de busca/categoria, tela de login, parametro de
+ID na URL - qualquer input que vire parte de uma query.
+
+------------------------------------------------------------
+10. REVISAO (refazer sem olhar em 2-3 dias)
+------------------------------------------------------------
+Data da revisao: (agendar ~19-20/12/2026)
+Consegui refazer sem olhar?
+============================================================
