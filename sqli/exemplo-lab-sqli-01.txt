@@ -1,5 +1,5 @@
 ============================================================
-ANOTACAO DE LAB - SEGURANCA OFENSIVA (EXEMPLO PREENCHIDO)
+ANOTACAO DE LAB - SEGURANCA OFENSIVA 
 ============================================================
 
 Data: 17/12/2026
