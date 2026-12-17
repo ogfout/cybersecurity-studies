@@ -21,12 +21,6 @@ ssrf/     Server-side request forgery
 
 `modelo-anotacao-lab.txt` (inside `sqli/`) is the template I fill in for every lab.
 
-## Progress
-
-| Date | Topic | Lab | Level | Status |
-|------|-------|-----|-------|--------|
-| 2026-12-17 | SQLi | Hidden data in WHERE clause | Apprentice | ✅ Solved |
-| — | SQLi | Login bypass | Apprentice | 🔜 Next |
 
 ## Method
 
