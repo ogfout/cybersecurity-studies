@@ -1,0 +1,121 @@
+============================================================
+ANOTACAO DE LAB - SEGURANCA OFENSIVA
+============================================================
+
+Data: 17/12/2026
+Plataforma: PortSwigger Web Security Academy
+Topico: SQL Injection
+Nome do lab: SQL injection vulnerability allowing login bypass
+Nivel: Apprentice
+Status: resolvido
+Tempo gasto: ~10 min
+Precisei de dica? nao - usei as pecas do lab anterior
+
+------------------------------------------------------------
+1. OBJETIVO DO LAB
+------------------------------------------------------------
+Logar como o usuario "administrator" sem saber a senha,
+explorando SQL injection no formulario de login.
+
+------------------------------------------------------------
+2. ONDE ESTAVA A VULNERABILIDADE
+------------------------------------------------------------
+No campo "username" do login (POST /login). O servidor
+colava o valor direto dentro da query SQL, sem tratamento.
+O parametro csrf= tambem vai no corpo da requisicao, mas
+ele nao entra na query - e so conferido antes (protecao
+contra CSRF, outro tipo de ataque).
+
+------------------------------------------------------------
+3. COMO O SISTEMA FUNCIONAVA (antes do ataque)
+------------------------------------------------------------
+SELECT * FROM users
+WHERE username = '[input]' AND password = '[input]'
+
+Se a query retorna uma linha, o login e aceito e o
+servidor responde 302 redirecionando pra /my-account.
+
+------------------------------------------------------------
+4. O QUE EU TENTEI (inclusive o que NAO funcionou)
+------------------------------------------------------------
+1. Montei o payload no campo username usando as pecas
+   do lab anterior: fechar a aspa + comentario.
+   Funcionou de primeira.
+
+Requisicao enviada (corpo do POST, URL-encoded):
+username=administrator%27--+%2B&password=a
+
+Decodificando:
+- %27 = ' (aspa que fecha a string)
+- +   = espaco
+- %2B = + literal (sobrou no final, mas caiu dentro do
+        comentario e nao atrapalhou)
+
+------------------------------------------------------------
+5. PAYLOAD / SOLUCAO FINAL
+------------------------------------------------------------
+Payload no username: administrator'-- 
+Senha: qualquer coisa (usei "a" - foi ignorada)
+
+O que cada parte faz:
+- administrator  diz ao banco qual conta eu quero
+- '              fecha a string que o dev abriu; a partir
+                 dai meu input vira codigo SQL
+- --             comenta o resto da query, incluindo toda
+                 a verificacao de senha
+- (espaco)       necessario pro banco reconhecer o comentario
+
+Query depois da injecao:
+SELECT * FROM users
+WHERE username = 'administrator'-- ' AND password = 'a'
+
+O banco executou so a busca pelo username. Achou a conta,
+o sistema me logou como administrator. A senha nunca foi
+verificada - a clausula dela nem foi executada.
+
+Prova no Burp: POST /login respondeu 302 (redirect de
+login aceito) e depois GET /my-account?id=administrator
+respondeu 200. Login errado voltaria pra mesma pagina
+com erro, sem redirect.
+
+------------------------------------------------------------
+6. CAUSA RAIZ (por que isso era vulneravel?)
+------------------------------------------------------------
+Mesma do lab anterior: o servidor misturava dado do
+usuario com comando SQL. A diferenca e o impacto: no
+lab 1 vazou dado escondido; aqui, a mesma falha virou
+bypass total de autenticacao - acesso a conta de outra
+pessoa sem senha nenhuma.
+
+------------------------------------------------------------
+7. COMO O DESENVOLVEDOR CORRIGIRIA
+------------------------------------------------------------
+Query parametrizada (prepared statement), separando
+dado de comando. Alem disso, boas praticas de login:
+senha com hash forte (bcrypt/argon2), rate limiting
+contra forca bruta e MFA. Mas a correcao da injecao
+em si e a parametrizacao.
+
+------------------------------------------------------------
+8. O QUE EU APRENDI NESSE LAB
+------------------------------------------------------------
+As pecas sao as mesmas, o contexto muda o impacto.
+SQLi em filtro vaza dado; SQLi em login entrega a conta.
+Tambem aprendi a ler a resposta: 302 + /my-account
+significa login aceito. E vi URL encoding na pratica
+(%27, +, %2B) no corpo do POST.
+
+------------------------------------------------------------
+9. ONDE ISSO APARECE NO MUNDO REAL
+------------------------------------------------------------
+Qualquer tela de login que monte query concatenando
+input. Historicamente, uma das falhas mais exploradas
+da web - e ainda aparece em sistema legado e em
+aplicacao feita sem framework/ORM seguro.
+
+------------------------------------------------------------
+10. REVISAO (refazer sem olhar em 2-3 dias)
+------------------------------------------------------------
+Data da revisao: (agendar ~19-20/12/2026, junto do lab 1)
+Consegui refazer sem olhar?
+============================================================
